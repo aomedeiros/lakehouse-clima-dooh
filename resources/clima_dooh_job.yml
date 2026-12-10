@@ -1,0 +1,58 @@
+# Job de processamento do Lakehouse Clima DOOH.
+#
+# Fluxo: bronze_autoloader -> silver -> gold -> validacao
+# Compute: serverless (nenhum cluster declarado), único compute disponível no Databricks Free Edition.
+# Parâmetros de job são repassados a todas as tarefas como widgets dos notebooks.
+# Nenhuma tarefa chama a API nem altera a Landing.
+
+resources:
+  jobs:
+    clima_dooh_pipeline:
+      name: clima_dooh_pipeline
+      description: >-
+        Lakehouse Clima DOOH: ingestão incremental da Landing (Auto Loader) para a Bronze,
+        tipagem e 3 regras de qualidade na Silver, indicadores por cidade x dia da semana x hora na Gold
+        e testes de integridade. Não executa a extração da API.
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+
+      parameters:
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: landing_path
+          default: ${var.landing_path}
+        - name: checkpoint_path
+          default: ${var.checkpoint_path}
+        - name: modo_ingestao
+          default: ${var.modo_ingestao}
+
+      tasks:
+        - task_key: bronze_autoloader
+          description: Landing (JSON) -> clima_dooh.bronze.clima_horaria via Auto Loader + MERGE idempotente
+          notebook_task:
+            notebook_path: ../notebooks/02_bronze_clima.py
+
+        - task_key: silver
+          description: Bronze -> clima_dooh.silver.clima_horaria (tipagem, calendário e 3 regras de qualidade)
+          depends_on:
+            - task_key: bronze_autoloader
+          notebook_task:
+            notebook_path: ../notebooks/03_silver_clima.py
+
+        - task_key: gold
+          description: Silver -> clima_dooh.gold.clima_indicadores (SQL)
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: ../notebooks/04_gold_clima.sql
+
+        - task_key: validacao
+          description: Testes de integridade sobre Bronze, Silver e Gold (somente leitura)
+          depends_on:
+            - task_key: gold
+          notebook_task:
+            notebook_path: ../notebooks/05_validacao_clima.py
+
+      tags:
+        projeto: clima_dooh
+        camada: medallion

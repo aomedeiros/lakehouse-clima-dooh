@@ -1,0 +1,38 @@
+# Databricks Asset Bundle — Lakehouse Clima DOOH
+#
+# Implanta os notebooks e o Job de processamento (Bronze -> Silver -> Gold -> Validação).
+# A extração da API (notebooks/01_extract_clima.py) NÃO faz parte do Job: é executada uma única vez,
+# manualmente, para popular a Landing.
+#
+# Autenticação: o host e as credenciais vêm do profile da Databricks CLI (~/.databrickscfg) ou das
+# variáveis de ambiente DATABRICKS_HOST / DATABRICKS_TOKEN. Nada sensível é versionado aqui.
+#   databricks bundle validate
+#   databricks bundle deploy
+#   databricks bundle run clima_dooh_pipeline
+
+bundle:
+  name: clima_dooh_lakehouse
+
+include:
+  - resources/*.yml
+
+# Variáveis do bundle: valores padrão dos parâmetros do Job. Podem ser sobrescritas por target
+# ou na linha de comando (--var="catalogo=outro_catalogo").
+variables:
+  catalogo:
+    description: Catálogo Unity Catalog do projeto
+    default: clima_dooh
+  landing_path:
+    description: Volume com os JSON originais da Open-Meteo
+    default: /Volumes/clima_dooh/bronze/landing
+  checkpoint_path:
+    description: Checkpoint do Auto Loader da Bronze
+    default: /Volumes/clima_dooh/bronze/checkpoints/clima_horaria
+  modo_ingestao:
+    description: Modo de ingestão da Bronze (autoloader | batch)
+    default: autoloader
+
+targets:
+  dev:
+    mode: development
+    default: true
