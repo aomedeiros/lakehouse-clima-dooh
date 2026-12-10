@@ -1,0 +1,63 @@
+# ===== Credenciais e segredos (nunca versionar) =====
+.databrickscfg
+*.databrickscfg
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+*secret*
+*token*
+credentials*.json
+
+# ===== Databricks / Asset Bundles =====
+# Estado local do bundle, artefatos de deploy e cache da CLI
+.databricks/
+.bundle/
+bundle.tf.json
+*.tfstate
+*.tfstate.*
+
+# Databricks Connect / extensão VS Code
+.databricks-connect
+databricks-connect.json
+
+# Dados locais (os dados oficiais ficam no Volume do Unity Catalog)
+data/
+*.parquet
+*.delta
+landing_local/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ===== VS Code =====
+.vscode/*
+!.vscode/extensions.json
+*.code-workspace
+.history/
+
+# ===== Sistema operacional =====
+.DS_Store
+Thumbs.db
+desktop.ini

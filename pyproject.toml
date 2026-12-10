@@ -1,0 +1,23 @@
+[project]
+name = "clima-dooh-lakehouse"
+version = "1.0.0"
+description = "Lakehouse de dados climáticos (Open-Meteo) para planejamento de campanhas DOOH, em Databricks."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+# Dependências apenas para os testes locais (o processamento roda no Databricks serverless).
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "duckdb>=1.1",
+    "pyyaml>=6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.uv]
+package = false
