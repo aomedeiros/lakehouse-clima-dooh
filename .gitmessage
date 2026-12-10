@@ -1,0 +1,28 @@
+
+
+# tipo(escopo): descrição   (cabeçalho com até 72 caracteres)
+#
+# Tipos:   feat | fix | docs | test | refactor | chore | build | ci
+# Escopos: landing | bronze | silver | gold | job | bundle | readme | contributing | deps
+#          (opcional; use a parte do projeto afetada)
+#
+# Regras:
+# - verbo no presente: adiciona, corrige, atualiza
+# - começa com letra minúscula; siglas e nomes próprios mantêm a grafia (JSON, SQL, Databricks)
+# - sem ponto final
+# - uma mudança lógica por commit
+# - mudança incompatível: "!" após tipo/escopo (feat(gold)!: ...) ou rodapé "BREAKING CHANGE: ..."
+# - evite mensagens genéricas: "ajustes", "alterações", "finalização"
+#
+# Exemplos:
+#   feat(silver): implementa regras de qualidade
+#   fix(bronze): corrige leitura dos arquivos JSON
+#   docs(readme): atualiza instruções de execução
+#   test(gold): adiciona testes dos indicadores
+#   build(deps): atualiza dependências
+#
+# Corpo (opcional, após uma linha em branco): explique o motivo da mudança.
+# Rodapé (opcional): BREAKING CHANGE: <descrição>  ou  Refs: #<issue>
+#
+# Padrão completo: CONTRIBUTING.md
+# Na configuração padrão do Git, as linhas iniciadas por "#" são removidas da mensagem.
