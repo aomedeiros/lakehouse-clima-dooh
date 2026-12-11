@@ -142,7 +142,7 @@ flowchart LR
 - **Histórico:** cada execução registra avaliados, aprovados e reprovados por regra em `silver.dq_resultados`.
 - **Definição única:** as regras estão em `src/clima_dooh/qualidade.py`, e os testes locais as executam com casos que devem ser aprovados e casos que devem ser reprovados.
 
-> As regras são uma decisão do projeto (uma por dimensão clássica de qualidade). Os critérios e as justificativas estão em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
+> A exigência de três regras de qualidade vem do enunciado do professor. A escolha das dimensões (completude, validade e unicidade) e os limites numéricos de temperatura e precipitação são critérios do projeto, adaptados ao contexto climático. As justificativas estão em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
 
 ### Gold (`04_gold_clima.sql`)
 
@@ -156,6 +156,7 @@ flowchart LR
 | Frequência de chuva | `qtd_horas_com_chuva` e `frequencia_chuva_pct` (> 0 mm); `qtd_horas_chuva_relevante` e `frequencia_chuva_relevante_pct` (≥ 1 mm) |
 | Leitura comercial | `faixa_temperatura`, `nivel_chuva`, `contexto_dooh_sugerido` (Chuva › Calor › Frio › Neutro) |
 
+- **Frequências históricas, não previsões:** os percentuais de chuva são a parcela das horas observadas entre 2021 e 2025 em que houve chuva naquela combinação de cidade, dia da semana e hora. Eles descrevem o passado; não são previsões nem probabilidades de chuva futura.
 - **Duas frequências de chuva:** a reanálise da Open-Meteo registra muita garoa de 0,1–0,4 mm, e com "> 0" Recife teria chuva em 48% das horas. A classificação comercial usa a chuva **relevante** (≥ 1 mm/h).
 - **Critérios do projeto:** as faixas e o contexto sugerido estão documentados e podem ser ajustados.
 - **Reconciliação com a Silver:** o notebook confere, com `assert_true`, linhas, observações, precipitação total, mínima e máxima.
@@ -306,16 +307,18 @@ São 42 testes, sem Spark e sem acesso ao workspace:
 
 ## Limitações conhecidas
 
-- **O clima não mede audiência.** A Gold indica quando um contexto climático é provável, mas não diz quantas pessoas viram um anúncio nem qual foi o resultado.
+- **O clima não mede audiência.** A Gold apresenta as frequências históricas observadas de cada condição climática (2021–2025), sem previsões nem probabilidades futuras. Ela também não diz quantas pessoas viram um anúncio nem qual foi o resultado.
 - **Os dados são de reanálise (modelo), não de estação.** A Open-Meteo Historical usa reanálises com grade de alguns quilômetros: cada cidade é representada por **uma célula da grade**, e cidades vizinhas (São Paulo, Osasco, Jundiaí) têm valores parecidos. A reanálise também tende a registrar muitas horas de garoa leve, por isso existe a métrica de chuva relevante.
-- **Histórico fixo (2021–2025).** A extração não está no Job. Para estender o período seria preciso rodar a extração de novo para os meses novos; nesse caso, a Bronze ingere apenas os arquivos novos.
+- **Histórico fixo (2021–2025).** A extração não está no Job. Para estender o período seria preciso rodar a extração de novo para os meses novos; o Auto Loader foi configurado para ingerir apenas os arquivos ainda não processados (veja a limitação seguinte).
+- **Validação do Auto Loader.** O Auto Loader foi testado com os 720 arquivos que já existiam na Landing: a primeira execução registrou os 720 no checkpoint, e a segunda não reprocessou nenhum. Não foi testada a chegada de um arquivo realmente novo durante a execução, então a ingestão incremental de arquivos novos ainda não tem evidência prática.
+- **Fluxo de rejeição da Silver.** Os dados atuais não tiveram nenhuma rejeição real: as três regras aprovaram os 525.888 registros. O fluxo de rejeição foi exercitado apenas com casos sintéticos nos testes locais, que executam as regras no DuckDB. A gravação de registros reprovados em `silver.clima_horaria_rejeitados` no Databricks nunca rodou com linhas reais.
 - **Restrições do Free Edition:**
   - Só há compute serverless.
   - No Auto Loader, só funcionam o trigger `availableNow` e o modo de listagem de diretório; o modo por notificação de arquivos não está disponível.
   - `cache()`/`persist()` não são suportados.
   - Há cotas de uso diário.
 - **Ambiente único (`dev`).** O bundle declara apenas o target de desenvolvimento.
-- **Regras de qualidade.** As três regras são uma decisão do projeto, justificada em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
+- **Regras de qualidade.** O professor exige três regras de qualidade. A escolha das dimensões e os limites numéricos de temperatura e precipitação são critérios do projeto, justificados em [docs/decisoes_tecnicas.md](docs/decisoes_tecnicas.md).
 - **Critérios comerciais.** As faixas de temperatura, os níveis de chuva e o contexto sugerido da Gold são critérios do projeto, para apoiar a leitura comercial, e devem ser calibrados com o time de negócio.
 
 ---

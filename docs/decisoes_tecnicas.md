@@ -39,7 +39,9 @@ A chave `(cidade, hourly_time)` é única porque o Brasil não teve horário de 
 
 ### As três regras de qualidade
 
-**Não foram encontradas transcrições ou materiais das aulas** no ambiente de desenvolvimento. Por isso as regras são uma **decisão do projeto**: uma para cada dimensão clássica de qualidade de dados, todas definidas em `src/clima_dooh/qualidade.py`.
+- **Exigência do enunciado:** o professor exige **três regras de qualidade de dados** na Silver.
+- **Dimensões implementadas (decisão do projeto):** completude, validade e unicidade, uma regra por dimensão. As três estão definidas em `src/clima_dooh/qualidade.py`.
+- **Limites numéricos (critério do projeto):** as faixas de temperatura e de precipitação da regra de validade foram definidas pelo projeto, adaptadas ao contexto climático das 12 cidades. **Não foram estabelecidas pelo professor.**
 
 | Regra | Dimensão | Critério |
 |---|---|---|
