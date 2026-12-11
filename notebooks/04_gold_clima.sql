@@ -40,7 +40,7 @@ USE CATALOG IDENTIFIER(:catalogo);
 -- MAGIC | `precipitacao_media_mm` | Média da precipitação horária, incluindo horas sem chuva (mm/h) |
 -- MAGIC | `precipitacao_acumulada_mm` | Soma da precipitação no período inteiro para a combinação (mm) |
 -- MAGIC | `qtd_horas_com_chuva` | Horas com precipitação > 0 mm (resolução da API: 0,1 mm) |
--- MAGIC | `frequencia_chuva_pct` | `qtd_horas_com_chuva / qtd_observacoes × 100`: probabilidade histórica de chover naquela hora |
+-- MAGIC | `frequencia_chuva_pct` | `qtd_horas_com_chuva / qtd_observacoes × 100`: frequência histórica observada de chuva naquela hora em 2021–2025 (não é previsão nem probabilidade futura) |
 -- MAGIC | `intensidade_media_chuva_mm` | Precipitação média **apenas nas horas com chuva** (mm/h) |
 -- MAGIC | `qtd_horas_chuva_relevante` | Horas com precipitação ≥ 1,0 mm (chuva perceptível na rua) |
 -- MAGIC | `frequencia_chuva_relevante_pct` | `qtd_horas_chuva_relevante / qtd_observacoes × 100` |
@@ -154,7 +154,7 @@ ALTER TABLE gold.clima_indicadores ALTER COLUMN temperatura_max_c COMMENT 'Tempe
 ALTER TABLE gold.clima_indicadores ALTER COLUMN precipitacao_media_mm COMMENT 'Precipitação média por hora, incluindo horas sem chuva (mm)';
 ALTER TABLE gold.clima_indicadores ALTER COLUMN precipitacao_acumulada_mm COMMENT 'Precipitação acumulada no período 2021-2025 para a combinação (mm)';
 ALTER TABLE gold.clima_indicadores ALTER COLUMN qtd_horas_com_chuva COMMENT 'Horas com precipitação > 0 mm';
-ALTER TABLE gold.clima_indicadores ALTER COLUMN frequencia_chuva_pct COMMENT 'Percentual de horas com chuva (probabilidade histórica de chuva naquela hora)';
+ALTER TABLE gold.clima_indicadores ALTER COLUMN frequencia_chuva_pct COMMENT 'Percentual de horas com chuva naquela hora: frequência histórica observada em 2021-2025, não é previsão nem probabilidade futura';
 ALTER TABLE gold.clima_indicadores ALTER COLUMN intensidade_media_chuva_mm COMMENT 'Precipitação média considerando apenas horas com chuva (mm)';
 ALTER TABLE gold.clima_indicadores ALTER COLUMN qtd_horas_chuva_relevante COMMENT 'Horas com precipitação >= 1,0 mm (chuva perceptível)';
 ALTER TABLE gold.clima_indicadores ALTER COLUMN frequencia_chuva_relevante_pct COMMENT 'Percentual de horas com precipitação >= 1,0 mm';
@@ -189,7 +189,7 @@ FROM gold.clima_indicadores;
 
 -- COMMAND ----------
 
--- Janelas com maior probabilidade histórica de chuva por cidade (top 3 por cidade).
+-- Janelas com maior frequência histórica observada de chuva relevante (>= 1 mm) em 2021-2025, por cidade (top 3 por cidade).
 SELECT cidade_nome, dia_semana_nome, hora, frequencia_chuva_relevante_pct, frequencia_chuva_pct, intensidade_media_chuva_mm, temperatura_media_c
 FROM gold.clima_indicadores
 QUALIFY ROW_NUMBER() OVER (PARTITION BY cidade_codigo ORDER BY frequencia_chuva_relevante_pct DESC, hora) <= 3
